@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profil Human Design Simplifié</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: rgba(255, 255, 255, 0.08);
+      --card-border: rgba(255, 255, 255, 0.14);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #f6c177;
+      --accent-2: #9ad7c7;
+      --danger: #fb7185;
+      --success: #86efac;
+      --shadow: 0 20px 50px rgba(0,0,0,0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(246, 193, 119, 0.24), transparent 28%),
+        radial-gradient(circle at top right, rgba(154, 215, 199, 0.18), transparent 30%),
+        linear-gradient(135deg, #0f172a 0%, #111827 48%, #1e293b 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 28px 16px;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border: 1px solid var(--card-border);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: clamp(32px, 6vw, 56px);
+      line-height: 1;
+      margin: 0 0 14px;
+      letter-spacing: -1.5px;
+    }
+
+    .hero p {
+      max-width: 760px;
+      margin: 0 auto;
+      color: var(--muted);
+      font-size: 17px;
+      line-height: 1.7;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 28px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(16px);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .section-title h2 {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: -0.4px;
+    }
+
+    .section-title span {
+      color: var(--accent);
+      font-size: 13px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(15, 23, 42, 0.78);
+      color: var(--text);
+      border-radius: 16px;
+      padding: 14px 15px;
+      font-size: 15px;
+      outline: none;
+      transition: 0.2s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(246, 193, 119, 0.12);
+    }
+
+    textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    .question-block {
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .question-block h3 {
+      margin: 0 0 14px;
+      font-size: 18px;
+    }
+
+    .question {
+      margin-bottom: 16px;
+    }
+
+    .question p {
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .option {
+      position: relative;
+    }
+
+    .option input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .option label {
+      display: block;
+      padding: 13px 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      background: rgba(255, 255, 255, 0.05);
+      cursor: pointer;
+      color: var(--text);
+      transition: 0.2s ease;
+      min-height: 50px;
+    }
+
+    .option input:checked + label {
+      border-color: var(--accent);
+      background: rgba(246, 193, 119, 0.16);
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 22px;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 14px 22px;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #f59e0b);
+      color: #1f2937;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+    }
+
+    .notice {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: rgba(154, 215, 199, 0.1);
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+      border: 1px solid rgba(154, 215, 199, 0.2);
+    }
+
+    .error {
+      display: none;
+      margin-top: 14px;
+      color: #fecdd3;
+      background: rgba(251, 113, 133, 0.12);
+      border: 1px solid rgba(251, 113, 133, 0.25);
+      padding: 12px 14px;
+      border-radius: 16px;
+      font-size: 14px;
+    }
+
+    #report {
+      display: none;
+      animation: fadeIn 0.35s ease both;
+    }
+
+    .report-header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .type-pill {
+      display: inline-flex;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(246, 193, 119, 0.16);
+      border: 1px solid rgba(246, 193, 119, 0.36);
+      color: var(--accent);
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .report-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .report-box {
+      background: rgba(15, 23, 42, 0.54);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 22px;
+      padding: 18px;
+    }
+
+    .report-box h3 {
+      margin: 0 0 10px;
+      color: var(--accent-2);
+      font-size: 17px;
+    }
+
+    .report-box p, .report-box li {
+      color: var(--muted);
+      line-height: 1.65;
+      font-size: 15px;
+    }
+
+    ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .scorebar {
+      height: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .scorebar span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-2), var(--accent));
+      transition: width 0.6s ease;
+    }
+
+    .small {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media print {
+      body {
+        background: white;
+        color: #111827;
+        padding: 0;
+      }
+
+      .hero, form, .actions, .notice, .error {
+        display: none !important;
+      }
+
+      .card, .report-box {
+        box-shadow: none;
+        background: white;
+        border-color: #e5e7eb;
+      }
+
+      #report {
+        display: block !important;
+      }
+
+      .report-box p, .report-box li, .small, label, .hero p {
+        color: #374151;
+      }
+    }
+
+    @media (max-width: 720px) {
+      body {
+        padding: 18px 12px;
+      }
+
+      .card {
+        padding: 18px;
+        border-radius: 22px;
+      }
+
+      .grid, .options, .report-grid, .report-header {
+        grid-template-columns: 1fr;
+      }
+
+      .type-pill {
+        justify-content: center;
+      }
+
+      button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="hero">
+      <div class="badge">Lecture introspective · Human Design simplifié</div>
+      <h1>Découvrez votre profil énergétique</h1>
+      <p>
+        Remplissez ce formulaire pour générer un rapport simple sur votre profil psychologique, professionnel, relationnel, vos forces, vos fragilités et vos axes d'amélioration.
+      </p>
+    </section>
+
+    <section class="card">
+      <form id="profileForm">
+        <div class="section-title">
+          <h2>Informations de naissance</h2>
+          <span>Étape 1</span>
+        </div>
+
+        <div class="grid">
+          <div class="field">
+            <label for="firstName">Prénom</label>
+            <input id="firstName" name="firstName" type="text" placeholder="Ex. Sofia" required />
+          </div>
+
+          <div class="field">
+            <label for="lastName">Nom</label>
+            <input id="lastName" name="lastName" type="text" placeholder="Ex. Benjelloun" />
+          </div>
+
+          <div class="field">
+            <label for="birthDate">Date de naissance</label>
+            <input id="birthDate" name="birthDate" type="date" required />
+          </div>
+
+          <div class="field">
+            <label for="birthTime">Heure de naissance</label>
+            <input id="birthTime" name="birthTime" type="time" required />
+          </div>
+
+          <div class="field full">
+            <label for="birthPlace">Lieu de naissance</label>
+            <input id="birthPlace" name="birthPlace" type="text" placeholder="Ville, pays" required />
+          </div>
+        </div>
+
+        <div class="notice">
+          Pour une charte Human Design officielle, il faut calculer le type, l'autorité, le profil et les centres via des données astrologiques précises. Cette page propose une lecture simplifiée à partir de vos réponses, avec la possibilité d'indiquer votre type si vous le connaissez déjà.
+        </div>
+
+        <div class="question-block">
+          <div class="section-title">
+            <h2>Votre fonctionnement naturel</h2>
+            <span>Étape 2</span>
+          </div>
+
+          <div class="grid">
+            <div class="field">
+              <label for="knownType">Votre type Human Design si vous le connaissez</label>
+              <select id="knownType" name="knownType">
+                <option value="unknown">Je ne sais pas</option>
+                <option value="generator">Générateur</option>
+                <option value="manifesting-generator">Manifesting Generator</option>
+                <option value="projector">Projecteur</option>
+                <option value="manifestor">Manifesteur</option>
+                <option value="reflector">Réflecteur</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="knownAuthority">Votre autorité si vous la connaissez</label>
+              <select id="knownAuthority" name="knownAuthority">
+                <option value="unknown">Je ne sais pas</option>
+                <option value="sacral">Sacrale</option>
+                <option value="emotional">Émotionnelle</option>
+                <option value="splenic">Splénique</option>
+                <option value="ego">Ego / Cœur</option>
+                <option value="self">Identité / G Center</option>
+                <option value="mental">Mentale</option>
+                <option value="lunar">Lunaire</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="question">
+            <p>1. Quand une opportunité arrive, vous avez tendance à :</p>
+            <div class="options">
+              <div class="option"><input type="radio" id="q1a" name="q1" value="generator" required><label for="q1a">Répondre à ce qui me stimule vraiment</label></div>
+              <div class="option"><input type="radio" id="q1b" name="q1" value="manifesting-generator"><label for="q1b">Explorer vite plusieurs pistes en même temps</label></div>
+              <div class="option"><input type="radio" id="q1c" name="q1" value="projector"><label for="q1c">Observer avant de m'impliquer</label></div>
+              <div class="option"><input type="radio" id="q1d" name="q1" value="manifestor"><label for="q1d">Initier directement quand je sens l'élan</label></div>
+            </div>
+          </div>
+
+          <div class="question">
+            <p>2. Votre énergie au quotidien ressemble plutôt à :</p>
+            <div class="options">
+              <div class="option"><input type="radio" id="q2a" name="q2" value="generator" required><label for="q2a">Une énergie stable quand je suis engagé</label></div>
+              <div class="option"><input type="radio" id="q2b" name="q2" value="manifesting-generator"><label for="q2b">Une énergie rapide, intense, parfois dispersée</label></div>
+              <div class="option"><input type="radio" id="q2c" name="q2" value="projector"><label for="q2c">Une énergie fine, variable, liée à mon environnement</label></div>
+              <div class="option"><input type="radio" id="q2d" name="q2" value="reflector"><label for="q2d">Une énergie très cyclique, sensible aux lieux et aux gens</label></div>
+            </div>
+          </div>
+
+          <div class="question">
+            <p>3. En groupe, vous êtes souvent celui ou celle qui :</p>
+            <div class="options">
+              <div class="option"><input type="radio" id="q3a" name="q3" value="projector" required><label for="q3a">Comprend vite les dynamiques humaines</label></div>
+              <div class="option"><input type="radio" id="q3b" name="q3" value="manifestor"><label for="q3b">Lance le mouvement et crée l'impulsion</label></div>
+              <div class="option"><input type="radio" id="q3c" name="q3" value="generator"><label for="q3c">Construit, avance, exécute avec constance</label></div>
+              <div class="option"><input type="radio" id="q3d" name="q3" value="reflector"><label for="q3d">Ressent l'ambiance globale du groupe</label></div>
+            </div>
+          </div>
+
+          <div class="question">
+            <p>4. Votre principale difficulté est souvent :</p>
+            <div class="options">
+              <div class="option"><input type="radio" id="q4a" name="q4" value="generator" required><label for="q4a">Dire oui à des choses qui ne me nourrissent pas</label></div>
+              <div class="option"><input type="radio" id="q4b" name="q4" value="manifesting-generator"><label for="q4b">Commencer beaucoup de choses sans tout terminer</label></div>
+              <div class="option"><input type="radio" id="q4c" name="q4" value="projector"><label for="q4c">Me sentir peu reconnu malgré ma lucidité</label></div>
+              <div class="option"><input type="radio" id="q4d" name="q4" value="manifestor"><label for="q4d">Être perçu comme trop direct ou indépendant</label></div>
+            </div>
+          </div>
+
+          <div class="question">
+            <p>5. En amour, vous recherchez surtout :</p>
+            <div class="options">
+              <div class="option"><input type="radio" id="q5a" name="q5" value="security" required><label for="q5a">Stabilité, présence et confiance</label></div>
+              <div class="option"><input type="radio" id="q5b" name="q5" value="freedom"><label for="q5b">Liberté, mouvement et stimulation</label></div>
+              <div class="option"><input type="radio" id="q5c" name="q5" value="recognition"><label for="q5c">Reconnaissance, écoute et profondeur</label></div>
+              <div class="option"><input type="radio" id="q5d" name="q5" value="harmony"><label for="q5d">Harmonie, douceur et alignement émotionnel</label></div>
+            </div>
+          </div>
+
+          <div class="question">
+            <p>6. Dans le travail, vous êtes le plus performant quand :</p>
+            <div class="options">
+              <div class="option"><input type="radio" id="q6a" name="q6" value="execution" required><label for="q6a">Je peux produire concrètement et voir le résultat</label></div>
+              <div class="option"><input type="radio" id="q6b" name="q6" value="innovation"><label for="q6b">Je peux créer, tester et avancer rapidement</label></div>
+              <div class="option"><input type="radio" id="q6c" name="q6" value="guidance"><label for="q6c">Je peux conseiller, guider ou structurer</label></div>
+              <div class="option"><input type="radio" id="q6d" name="q6" value="vision"><label for="q6d">Je peux initier une direction claire</label></div>
+            </div>
+          </div>
+
+          <div class="field full">
+            <label for="intention">Quelle est votre intention principale ?</label>
+            <textarea id="intention" name="intention" placeholder="Ex. mieux comprendre mon fonctionnement, améliorer mes relations, clarifier mon orientation professionnelle..."></textarea>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn-primary" type="submit">Générer mon rapport</button>
+          <button class="btn-secondary" type="reset">Réinitialiser</button>
+        </div>
+
+        <div id="error" class="error">Veuillez compléter les champs obligatoires avant de générer le rapport.</div>
+      </form>
+    </section>
+
+    <section id="report" class="card" style="margin-top: 18px;">
+      <div class="report-header">
+        <div>
+          <div class="section-title" style="margin-bottom: 6px;">
+            <h2 id="reportTitle">Votre rapport</h2>
+          </div>
+          <p class="small" id="reportMeta"></p>
+        </div>
+        <div class="type-pill" id="typePill">Profil</div>
+      </div>
+
+      <div class="report-grid">
+        <div class="report-box full">
+          <h3>Lecture globale</h3>
+          <p id="globalText"></p>
+        </div>
+
+        <div class="report-box">
+          <h3>Profil psychologique</h3>
+          <p id="psychText"></p>
+        </div>
+
+        <div class="report-box">
+          <h3>Profil professionnel</h3>
+          <p id="proText"></p>
+        </div>
+
+        <div class="report-box">
+          <h3>Forces naturelles</h3>
+          <ul id="strengthsList"></ul>
+        </div>
+
+        <div class="report-box">
+          <h3>Faiblesses possibles</h3>
+          <ul id="weaknessesList"></ul>
+        </div>
+
+        <div class="report-box">
+          <h3>Amour et relations</h3>
+          <p id="loveText"></p>
+        </div>
+
+        <div class="report-box">
+          <h3>Opportunités d'amélioration</h3>
+          <ul id="growthList"></ul>
+        </div>
+
+        <div class="report-box full">
+          <h3>Équilibre énergétique</h3>
+          <p class="small">Indicateur généré à partir de vos réponses, utile pour amorcer une réflexion personnelle.</p>
+          <div style="margin-top: 12px;">
+            <label>Clarté intérieure</label>
+            <div class="scorebar"><span id="clarityBar"></span></div>
+          </div>
+          <div style="margin-top: 12px;">
+            <label>Alignement professionnel</label>
+            <div class="scorebar"><span id="workBar"></span></div>
+          </div>
+          <div style="margin-top: 12px;">
+            <label>Disponibilité relationnelle</label>
+            <div class="scorebar"><span id="loveBar"></span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn-primary" type="button" onclick="window.print()">Télécharger / imprimer le rapport</button>
+        <button class="btn-secondary" type="button" onclick="document.getElementById('report').scrollIntoView({behavior:'smooth'});">Relire le rapport</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const typeProfiles = {
+      generator: {
+        label: "Générateur",
+        global: "Votre fonctionnement repose sur une énergie de construction, de réponse et d'engagement. Vous êtes au meilleur de vous-même lorsque vous dites oui à ce qui vous stimule réellement, plutôt qu'à ce que vous pensez devoir accepter.",
+        psych: "Vous avez besoin de sentir que votre énergie est utilisée dans quelque chose qui a du sens. Quand l'élan est juste, vous pouvez devenir très constant, fiable et profondément engagé.",
+        pro: "Vous êtes performant dans les environnements où vous pouvez produire, améliorer, répéter et faire grandir un projet dans la durée. Votre contribution est précieuse lorsqu'elle est connectée à une vraie satisfaction intérieure.",
+        strengths: ["Endurance", "Fiabilité", "Capacité à construire", "Sens du concret", "Engagement durable"],
+        weaknesses: ["Tendance à dire oui par obligation", "Frustration quand l'énergie est mal investie", "Difficulté à arrêter ce qui ne nourrit plus", "Besoin de reconnaissance par le résultat"],
+        growth: ["Écouter davantage vos réactions corporelles", "Dire non plus tôt", "Choisir les projets qui vous donnent de l'énergie", "Éviter de confondre disponibilité et alignement"]
+      },
+      "manifesting-generator": {
+        label: "Manifesting Generator",
+        global: "Votre profil combine rapidité, curiosité, intensité et capacité d'exécution. Vous avez besoin d'expérimenter, d'ajuster et de suivre un rythme vivant, même s'il n'est pas toujours linéaire.",
+        psych: "Vous êtes naturellement attiré par plusieurs directions. Votre esprit fonctionne vite, mais votre équilibre dépend de votre capacité à distinguer l'excitation passagère de l'élan profond.",
+        pro: "Vous êtes excellent dans les projets agiles, créatifs, hybrides ou entrepreneuriaux. Vous pouvez connecter des idées, accélérer les processus et trouver des raccourcis efficaces.",
+        strengths: ["Rapidité", "Adaptabilité", "Créativité", "Polyvalence", "Capacité à tester et optimiser"],
+        weaknesses: ["Dispersion", "Impatience", "Difficulté à terminer", "Risque de brûler les étapes", "Surcharge mentale"],
+        growth: ["Clarifier vos priorités", "Finir ce qui compte vraiment", "Ralentir avant les décisions importantes", "Accepter que votre chemin ne soit pas linéaire"]
+      },
+      projector: {
+        label: "Projecteur",
+        global: "Votre force réside dans votre capacité à voir les autres, comprendre les systèmes et guider avec justesse. Vous n'êtes pas fait pour forcer en permanence, mais pour intervenir là où votre regard est reconnu.",
+        psych: "Vous êtes sensible à la qualité des environnements et des relations. Votre lucidité peut être très forte, mais elle a besoin d'être accueillie pour ne pas se transformer en amertume ou fatigue.",
+        pro: "Vous êtes précieux dans les rôles de conseil, stratégie, facilitation, coaching, diagnostic, coordination ou leadership non autoritaire. Votre valeur vient de votre regard, pas seulement de votre quantité de travail.",
+        strengths: ["Lucidité", "Lecture des dynamiques", "Sens stratégique", "Capacité à guider", "Intelligence relationnelle"],
+        weaknesses: ["Suradaptation", "Fatigue liée à l'effort constant", "Besoin de reconnaissance", "Frustration quand vos conseils ne sont pas entendus"],
+        growth: ["Choisir les bons environnements", "Attendre les invitations pertinentes", "Valoriser votre expertise", "Préserver votre énergie au lieu de chercher à prouver"]
+      },
+      manifestor: {
+        label: "Manifesteur",
+        global: "Votre énergie est faite pour initier, ouvrir des portes et provoquer le mouvement. Vous êtes souvent plus à l'aise lorsque vous avez de l'autonomie et que vous pouvez agir sans être trop contrôlé.",
+        psych: "Vous avez une force d'impulsion naturelle. Votre défi est de communiquer vos intentions afin que votre indépendance ne soit pas perçue comme de la distance ou de la brusquerie.",
+        pro: "Vous êtes performant dans les phases de lancement, de décision, de transformation ou de rupture stratégique. Vous pouvez créer l'étincelle qui met les autres en mouvement.",
+        strengths: ["Initiative", "Indépendance", "Impact", "Audace", "Capacité à ouvrir la voie"],
+        weaknesses: ["Impatience", "Tendance à agir seul", "Difficulté avec le contrôle extérieur", "Communication parfois trop directe"],
+        growth: ["Informer avant d'agir", "Créer des alliances", "Canaliser votre impulsion", "Distinguer liberté et isolement"]
+      },
+      reflector: {
+        label: "Réflecteur",
+        global: "Votre sensibilité vous permet de capter l'ambiance, les personnes et les environnements avec une grande finesse. Vous avez besoin de temps, d'espace et de lieux justes pour prendre des décisions alignées.",
+        psych: "Votre identité peut être très fluide. Vous êtes influencé par ce qui vous entoure, ce qui peut devenir une force si vous choisissez soigneusement vos cercles et vos espaces.",
+        pro: "Vous êtes précieux dans les environnements où l'on a besoin d'observation, de recul, de médiation, de feedback global ou de compréhension culturelle. Vous reflétez la santé d'un système.",
+        strengths: ["Sensibilité", "Observation", "Adaptabilité", "Lecture des ambiances", "Capacité à révéler les déséquilibres"],
+        weaknesses: ["Indécision", "Influence excessive de l'environnement", "Difficulté à se définir", "Besoin de temps parfois incompris"],
+        growth: ["Prendre le temps avant les grandes décisions", "Choisir des environnements sains", "Ne pas vous forcer à être constant", "Vous entourer de personnes stables et bienveillantes"]
+      }
+    };
+
+    const loveProfiles = {
+      security: "En amour, vous recherchez une présence rassurante, stable et fiable. Vous vous ouvrez pleinement lorsque la confiance s'installe progressivement. Votre défi est de ne pas rester dans une relation uniquement parce qu'elle est familière.",
+      freedom: "En amour, vous avez besoin de mouvement, de stimulation et d'espace. Vous aimez sentir que la relation vous fait grandir plutôt qu'elle vous enferme. Votre défi est de construire de la profondeur sans fuir la stabilité.",
+      recognition: "En amour, vous avez besoin d'être vu, compris et reconnu dans votre singularité. Une relation superficielle vous nourrit peu. Votre défi est de ne pas attendre de l'autre qu'il valide toute votre valeur personnelle.",
+      harmony: "En amour, vous recherchez l'apaisement, la douceur et l'équilibre émotionnel. Vous êtes sensible à l'ambiance relationnelle. Votre défi est d'exprimer clairement vos besoins plutôt que de préserver la paix à tout prix."
+    };
+
+    const workProfiles = {
+      execution: "Votre moteur professionnel est l'accomplissement concret. Vous avez besoin de voir l'impact réel de votre travail et de sentir que vos efforts produisent quelque chose de tangible.",
+      innovation: "Votre moteur professionnel est l'innovation. Vous aimez tester, créer, accélérer et améliorer. Vous êtes à votre place dans les environnements qui acceptent l'expérimentation.",
+      guidance: "Votre moteur professionnel est la guidance. Vous êtes fait pour clarifier, conseiller, structurer ou accompagner les autres vers une meilleure compréhension.",
+      vision: "Votre moteur professionnel est la vision. Vous êtes performant quand vous pouvez ouvrir une direction, initier une dynamique et mobiliser autour d'une intention claire."
+    };
+
+    function getFormValue(formData, key) {
+      return formData.get(key) || "";
+    }
+
+    function countTypes(formData) {
+      const scores = {
+        generator: 0,
+        "manifesting-generator": 0,
+        projector: 0,
+        manifestor: 0,
+        reflector: 0
+      };
+
+      ["q1", "q2", "q3", "q4"].forEach(key => {
+        const value = formData.get(key);
+        if (scores[value] !== undefined) scores[value] += 1;
+      });
+
+      const knownType = formData.get("knownType");
+      if (knownType && knownType !== "unknown") {
+        scores[knownType] += 3;
+      }
+
+      let finalType = "generator";
+      let maxScore = -1;
+      Object.keys(scores).forEach(type => {
+        if (scores[type] > maxScore) {
+          maxScore = scores[type];
+          finalType = type;
+        }
+      });
+
+      return { finalType, scores };
+    }
+
+    function makeList(elementId, items) {
+      const element = document.getElementById(elementId);
+      element.innerHTML = "";
+      items.forEach(item => {
+        const li = document.createElement("li");
+        li.textContent = item;
+        element.appendChild(li);
+      });
+    }
+
+    function calculateScore(base, modifier) {
+      const score = Math.max(45, Math.min(92, base + modifier));
+      return score;
+    }
+
+    function authoritySentence(authority) {
+      const map = {
+        sacral: "Votre autorité sacrale indique une prise de décision très liée au ressenti corporel immédiat.",
+        emotional: "Votre autorité émotionnelle suggère de laisser passer le temps avant les décisions importantes.",
+        splenic: "Votre autorité splénique valorise l'intuition rapide, discrète et instinctive.",
+        ego: "Votre autorité ego/cœur invite à vérifier si votre volonté est réellement engagée.",
+        self: "Votre autorité d'identité invite à écouter ce qui sonne juste lorsque vous vous exprimez.",
+        mental: "Votre autorité mentale demande de clarifier vos décisions en les verbalisant dans le bon environnement.",
+        lunar: "Votre autorité lunaire implique de prendre beaucoup plus de temps pour observer les cycles avant de décider.",
+        unknown: "Votre autorité exacte n'étant pas renseignée, le rapport s'appuie principalement sur votre mode de fonctionnement déclaré."
+      };
+      return map[authority] || map.unknown;
+    }
+
+    document.getElementById("profileForm").addEventListener("submit", function(event) {
+      event.preventDefault();
+
+      const form = event.target;
+      const error = document.getElementById("error");
+
+      if (!form.checkValidity()) {
+        error.style.display = "block";
+        form.reportValidity();
+        return;
+      }
+
+      error.style.display = "none";
+
+      const formData = new FormData(form);
+      const firstName = getFormValue(formData, "firstName").trim();
+      const lastName = getFormValue(formData, "lastName").trim();
+      const birthDate = getFormValue(formData, "birthDate");
+      const birthTime = getFormValue(formData, "birthTime");
+      const birthPlace = getFormValue(formData, "birthPlace").trim();
+      const authority = getFormValue(formData, "knownAuthority") || "unknown";
+      const love = getFormValue(formData, "q5");
+      const work = getFormValue(formData, "q6");
+      const intention = getFormValue(formData, "intention").trim();
+
+      const { finalType, scores } = countTypes(formData);
+      const profile = typeProfiles[finalType];
+
+      const fullName = `${firstName} ${lastName}`.trim();
+      document.getElementById("reportTitle").textContent = `Rapport simplifié de ${fullName}`;
+      document.getElementById("reportMeta").textContent = `Naissance : ${birthDate} à ${birthTime}, ${birthPlace}. ${authoritySentence(authority)}`;
+      document.getElementById("typePill").textContent = profile.label;
+
+      let globalText = profile.global;
+      if (intention) {
+        globalText += ` Votre intention déclarée est : « ${intention} ». Cette intention donne une orientation importante à votre lecture personnelle.`;
+      }
+
+      document.getElementById("globalText").textContent = globalText;
+      document.getElementById("psychText").textContent = profile.psych;
+      document.getElementById("proText").textContent = `${profile.pro} ${workProfiles[work] || ""}`;
+      document.getElementById("loveText").textContent = loveProfiles[love] || "Votre rapport à l'amour demande une meilleure clarification de vos besoins relationnels.";
+
+      makeList("strengthsList", profile.strengths);
+      makeList("weaknessesList", profile.weaknesses);
+      makeList("growthList", profile.growth);
+
+      const clarityScore = calculateScore(62, scores[finalType] * 6 + (authority !== "unknown" ? 8 : 0));
+      const workScore = calculateScore(60, work ? 18 : 0);
+      const loveScore = calculateScore(58, love ? 20 : 0);
+
+      document.getElementById("clarityBar").style.width = clarityScore + "%";
+      document.getElementById("workBar").style.width = workScore + "%";
+      document.getElementById("loveBar").style.width = loveScore + "%";
+
+      const report = document.getElementById("report");
+      report.style.display = "block";
+      report.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    document.getElementById("profileForm").addEventListener("reset", function() {
+      document.getElementById("report").style.display = "none";
+      document.getElementById("error").style.display = "none";
+    });
+  </script>
+</body>
+</html>
